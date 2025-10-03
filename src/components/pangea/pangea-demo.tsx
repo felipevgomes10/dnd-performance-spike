@@ -1,5 +1,5 @@
 import { DragDropContext, Droppable, type DropResult } from '@hello-pangea/dnd';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { ListSizeSelector } from '@/components/list-size-selector';
 import { DraggableItem } from '@/components/pangea/draggable-item';
@@ -83,6 +83,15 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
     [resetMetrics, onSizeChange]
   );
 
+  // Memoize items rendering to avoid unnecessary re-renders
+  const itemsList = useMemo(
+    () =>
+      items.map((item: ListItem, index: number) => (
+        <DraggableItem key={item.id} item={item} index={index} />
+      )),
+    [items]
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex items-center justify-between">
@@ -101,9 +110,7 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
                 ref={provided.innerRef}
                 className="space-y-2"
               >
-                {items.map((item: ListItem, index: number) => (
-                  <DraggableItem key={item.id} item={item} index={index} />
-                ))}
+                {itemsList}
                 {provided.placeholder}
               </div>
             )}

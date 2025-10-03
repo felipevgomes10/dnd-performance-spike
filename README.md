@@ -163,11 +163,20 @@ You can share specific test configurations by copying the URL:
 - Great documentation
 - Mature and stable
 - Easier to learn
+- Built-in smooth animations
 
 **Cons:**
 - Larger bundle size
 - Can struggle with very large lists
 - Less flexible for custom use cases
+
+**Performance Optimizations:**
+- **GPU Acceleration**: Uses `translateZ(0)` to force hardware acceleration
+- **willChange Property**: Optimizes browser rendering during drag operations
+- **Memoized Components**: React.memo prevents unnecessary re-renders
+- **Memoized Items List**: useMemo prevents re-creating the entire list on each render
+- **Removed CSS Transitions**: No conflicting Tailwind animations
+- **Enhanced Opacity**: Reduced opacity (0.4) for clearer drag feedback
 
 ## 🛠️ Technologies Used
 
