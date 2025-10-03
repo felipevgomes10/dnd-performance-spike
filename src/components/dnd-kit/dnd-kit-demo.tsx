@@ -64,6 +64,8 @@ export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
     endRenderMeasure,
     startDragMeasure,
     endDragMeasure,
+    startReorderMeasure,
+    endReorderMeasure,
     resetMetrics,
   } = usePerformance();
 
@@ -106,18 +108,24 @@ export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
     (event: DragEndEvent) => {
       const { active, over } = event;
 
+      endDragMeasure();
+
       if (over && active.id !== over.id) {
+        startReorderMeasure();
         setItems((currentItems) => {
           const oldIndex = currentItems.findIndex((item) => item.id === active.id);
           const newIndex = currentItems.findIndex((item) => item.id === over.id);
           return arrayMove(currentItems, oldIndex, newIndex);
         });
+        // Measure after the reorder completes
+        requestAnimationFrame(() => {
+          endReorderMeasure();
+        });
       }
 
       setActiveId(null);
-      endDragMeasure();
     },
-    [endDragMeasure]
+    [endDragMeasure, startReorderMeasure, endReorderMeasure]
   );
 
   const handleDragCancel = useCallback(() => {

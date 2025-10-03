@@ -22,6 +22,8 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
     endRenderMeasure,
     startDragMeasure,
     endDragMeasure,
+    startReorderMeasure,
+    endReorderMeasure,
     resetMetrics,
   } = usePerformance();
 
@@ -57,14 +59,19 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
         return;
       }
 
+      startReorderMeasure();
       setItems((currentItems) => {
         const newItems = Array.from(currentItems);
         const [removed] = newItems.splice(sourceIndex, 1);
         newItems.splice(destinationIndex, 0, removed);
         return newItems;
       });
+      // Measure after the reorder completes
+      requestAnimationFrame(() => {
+        endReorderMeasure();
+      });
     },
-    [endDragMeasure]
+    [endDragMeasure, startReorderMeasure, endReorderMeasure]
   );
 
   const handleSizeChange = useCallback(

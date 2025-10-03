@@ -8,10 +8,12 @@ export function usePerformance() {
     dragStartTime: 0,
     dragEndTime: 0,
     totalDragTime: 0,
+    reorderTime: 0,
   });
 
   const dragStartTimeRef = useRef<number>(0);
   const renderStartTimeRef = useRef<number>(0);
+  const reorderStartTimeRef = useRef<number>(0);
 
   const startRenderMeasure = useCallback(() => {
     renderStartTimeRef.current = performance.now();
@@ -38,12 +40,25 @@ export function usePerformance() {
     }));
   }, []);
 
+  const startReorderMeasure = useCallback(() => {
+    reorderStartTimeRef.current = performance.now();
+  }, []);
+
+  const endReorderMeasure = useCallback(() => {
+    const reorderTime = performance.now() - reorderStartTimeRef.current;
+    setMetrics((prev) => ({
+      ...prev,
+      reorderTime,
+    }));
+  }, []);
+
   const resetMetrics = useCallback(() => {
     setMetrics({
       renderTime: 0,
       dragStartTime: 0,
       dragEndTime: 0,
       totalDragTime: 0,
+      reorderTime: 0,
     });
   }, []);
 
@@ -53,6 +68,8 @@ export function usePerformance() {
     endRenderMeasure,
     startDragMeasure,
     endDragMeasure,
+    startReorderMeasure,
+    endReorderMeasure,
     resetMetrics,
   };
 }

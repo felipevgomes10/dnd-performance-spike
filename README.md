@@ -87,8 +87,12 @@ This project follows industry best practices:
    - The `key` prop uses the `size` URL parameter, forcing React to unmount and remount the demo component
    - This ensures you're measuring true first-render performance, not update performance
    - All internal state, DOM nodes, and library contexts are destroyed and recreated
-2. **Drag Duration**: Measures the time from drag start to drag end
-3. **Red Metrics**: Indicates potential performance issues (>100ms for render, >50ms for drag)
+2. **Drag Duration**: Measures the time from drag start to drag end (user interaction time)
+3. **Reorder Time**: Measures how long it takes for the list to actually reorder after dropping
+   - This includes state updates and re-renders
+   - Critical for understanding perceived performance
+4. **Total Drag + Reorder**: The complete operation time from start to finish
+5. **Red Metrics**: Indicates potential performance issues (>100ms for render, >50ms for drag/reorder, >100ms total)
 
 ### URL Parameters
 

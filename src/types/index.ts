@@ -9,6 +9,7 @@ export interface PerformanceMetrics {
   dragStartTime: number;
   dragEndTime: number;
   totalDragTime: number;
+  reorderTime: number;
 }
 
 export type ListSize = 'small' | 'medium' | 'large' | 'xlarge';

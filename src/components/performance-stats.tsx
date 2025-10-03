@@ -9,7 +9,7 @@ export function PerformanceStats({ metrics, listSize }: PerformanceStatsProps) {
   return (
     <div className="bg-gray-50 rounded-lg p-4 border border-gray-200">
       <h3 className="text-lg font-semibold mb-3 text-gray-800">Performance Metrics</h3>
-      <div className="grid grid-cols-2 gap-4">
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
         <MetricCard
           label="List Size"
           value={listSize.toFixed()}
@@ -26,6 +26,18 @@ export function PerformanceStats({ metrics, listSize }: PerformanceStatsProps) {
           value={metrics.totalDragTime}
           suffix="ms"
           highlight={metrics.totalDragTime > 50}
+        />
+        <MetricCard
+          label="Reorder Time"
+          value={metrics.reorderTime}
+          suffix="ms"
+          highlight={metrics.reorderTime > 50}
+        />
+        <MetricCard
+          label="Drag Duration + Reorder Time"
+          value={metrics.totalDragTime > 0 && metrics.reorderTime > 0 ? metrics.totalDragTime + metrics.reorderTime : 0}
+          suffix="ms"
+          highlight={metrics.totalDragTime + metrics.reorderTime > 100}
         />
         <MetricCard
           label="Drag Operations"
