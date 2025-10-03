@@ -1,6 +1,5 @@
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities';
-import { type CSSProperties } from 'react';
+import { useSortable, defaultAnimateLayoutChanges, type AnimateLayoutChanges } from '@dnd-kit/sortable';
+import { memo, type CSSProperties } from 'react';
 
 import type { ListItem } from '@/types';
 
@@ -8,7 +7,18 @@ interface SortableItemProps {
   item: ListItem;
 }
 
-export function SortableItem({ item }: SortableItemProps) {
+// Optimized animation control - only animate when not dragging
+const animateLayoutChanges: AnimateLayoutChanges = (args) => {
+  const { isSorting, wasDragging } = args;
+
+  if (isSorting || wasDragging) {
+    return defaultAnimateLayoutChanges(args);
+  }
+
+  return true;
+};
+
+function SortableItemComponent({ item }: SortableItemProps) {
   const {
     attributes,
     listeners,
@@ -18,23 +28,29 @@ export function SortableItem({ item }: SortableItemProps) {
     isDragging,
   } = useSortable({ 
     id: item.id,
+    animateLayoutChanges,
     transition: {
-      duration: 200,
-      easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+      duration: 250,
+      easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
     },
   });
 
   const style: CSSProperties = {
-    transform: CSS.Transform.toString(transform),
-    transition: transition ?? 'transform 200ms cubic-bezier(0.25, 1, 0.5, 1)',
-    opacity: isDragging ? 0.3 : 1,
+    // Use translate3d for GPU acceleration
+    transform: transform
+      ? `translate3d(${String(Math.round(transform.x))}px, ${String(Math.round(transform.y))}px, 0) scaleX(${String(transform.scaleX)}) scaleY(${String(transform.scaleY)})`
+      : undefined,
+    transition: transition ?? undefined,
+    opacity: isDragging ? 0.4 : 1,
+    // Force GPU acceleration
+    willChange: 'transform',
   };
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`${item.color} p-4 rounded-lg border-2 cursor-move select-none hover:shadow-md hover:scale-[1.01] active:scale-[0.98] transition-all duration-150 ease-out`}
+      className={`${item.color} p-4 rounded-lg border-2 cursor-move select-none`}
       {...attributes}
       {...listeners}
     >
@@ -45,4 +61,7 @@ export function SortableItem({ item }: SortableItemProps) {
     </div>
   );
 }
+
+// Memoize to prevent unnecessary re-renders
+export const SortableItem = memo(SortableItemComponent);
 

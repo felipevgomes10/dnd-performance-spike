@@ -10,7 +10,10 @@ import {
   type DragStartEvent,
   defaultDropAnimationSideEffects,
   type DropAnimation,
+  MeasuringStrategy,
+  type MeasuringConfiguration,
 } from '@dnd-kit/core';
+import { restrictToVerticalAxis, restrictToParentElement } from '@dnd-kit/modifiers';
 import {
   arrayMove,
   SortableContext,
@@ -27,13 +30,22 @@ import { LIST_SIZES, type ListSize } from '@/types';
 import { generateListItems } from '@/utils/list-generator';
 
 const dropAnimationConfig: DropAnimation = {
+  duration: 250,
+  easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
   sideEffects: defaultDropAnimationSideEffects({
     styles: {
       active: {
-        opacity: '0.5',
+        opacity: '0.4',
       },
     },
   }),
+};
+
+// Optimized measuring configuration to reduce layout thrashing
+const measuringConfig: MeasuringConfiguration = {
+  droppable: {
+    strategy: MeasuringStrategy.WhileDragging,
+  },
 };
 
 interface DndKitDemoProps {
@@ -134,6 +146,8 @@ export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
         <DndContext
           sensors={sensors}
           collisionDetection={closestCenter}
+          measuring={measuringConfig}
+          modifiers={[restrictToVerticalAxis, restrictToParentElement]}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
           onDragCancel={handleDragCancel}
@@ -148,7 +162,10 @@ export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
           <DragOverlay dropAnimation={dropAnimationConfig}>
             {activeItem ? (
               <div
-                className={`${activeItem.color} p-4 rounded-lg border-2 cursor-move select-none shadow-2xl scale-105 rotate-2`}
+                className={`${activeItem.color} p-4 rounded-lg border-2 cursor-move select-none shadow-2xl`}
+                style={{
+                  transform: 'rotate(3deg) scale(1.05)',
+                }}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-gray-800">{activeItem.content}</span>

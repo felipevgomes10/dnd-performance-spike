@@ -136,10 +136,20 @@ You can share specific test configurations by copying the URL:
 
 **Animation Features:**
 - Custom drag overlay with smooth drop animations
-- Cubic-bezier easing for natural movement
-- Activation constraint to prevent accidental drags
-- Configurable transition duration and timing
+- Cubic-bezier easing (`cubic-bezier(0.18, 0.67, 0.6, 1.22)`) for natural, bouncy movement
+- Activation constraint (8px distance threshold) to prevent accidental drags
+- Optimized transition duration (250ms) and timing
 - Visual feedback with opacity and subtle scaling
+
+**Performance Optimizations:**
+- **GPU Acceleration**: Uses `translate3d` and `willChange: 'transform'` for hardware acceleration
+- **Layout Thrashing Prevention**: `MeasuringStrategy.WhileDragging` measures only during active dragging
+- **Vertical Constraint**: `restrictToVerticalAxis` modifier reduces collision detection calculations
+- **Parent Boundary**: `restrictToParentElement` modifier constrains movement
+- **Memoized Components**: React.memo prevents unnecessary re-renders of list items
+- **Optimized Animation Control**: `animateLayoutChanges` only animates when necessary
+- **Rounded Transforms**: Integer pixel values prevent sub-pixel rendering issues
+- **Removed CSS Transitions**: No conflicting Tailwind transitions on draggable elements
 
 ### @hello-pangea/dnd
 
