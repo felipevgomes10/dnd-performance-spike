@@ -1,0 +1,116 @@
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  type DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { useCallback, useEffect, useMemo, useState } from 'react';
+
+import { SortableItem } from '@/components/dnd-kit/sortable-item';
+import { ListSizeSelector } from '@/components/list-size-selector';
+import { PerformanceStats } from '@/components/performance-stats';
+import { usePerformance } from '@/hooks/use-performance';
+import { LIST_SIZES, type ListSize } from '@/types';
+import { generateListItems } from '@/utils/list-generator';
+
+export function DndKitDemo() {
+  const [listSize, setListSize] = useState<ListSize>('small');
+  const [items, setItems] = useState(() => generateListItems(LIST_SIZES.small));
+  const {
+    metrics,
+    startRenderMeasure,
+    endRenderMeasure,
+    startDragMeasure,
+    endDragMeasure,
+    resetMetrics,
+  } = usePerformance();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  const itemIds = useMemo(() => items.map((item) => item.id), [items]);
+
+  useEffect(() => {
+    startRenderMeasure();
+    setItems(generateListItems(LIST_SIZES[listSize]));
+    // Use requestAnimationFrame to measure after render
+    requestAnimationFrame(() => {
+      endRenderMeasure();
+    });
+  }, [listSize, startRenderMeasure, endRenderMeasure]);
+
+  const handleDragStart = useCallback(
+    // event: DragStartEvent
+    () => {
+      startDragMeasure();
+    },
+    [startDragMeasure]
+  );
+
+  const handleDragEnd = useCallback(
+    (event: DragEndEvent) => {
+      const { active, over } = event;
+
+      if (over && active.id !== over.id) {
+        setItems((currentItems) => {
+          const oldIndex = currentItems.findIndex((item) => item.id === active.id);
+          const newIndex = currentItems.findIndex((item) => item.id === over.id);
+          return arrayMove(currentItems, oldIndex, newIndex);
+        });
+      }
+
+      endDragMeasure();
+    },
+    [endDragMeasure]
+  );
+
+  const handleSizeChange = useCallback(
+    (size: ListSize) => {
+      setListSize(size);
+      resetMetrics();
+    },
+    [resetMetrics]
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900">@dnd-kit Demo</h2>
+        <ListSizeSelector selectedSize={listSize} onSizeChange={handleSizeChange} />
+      </div>
+
+      <PerformanceStats metrics={metrics} listSize={items.length} />
+
+      <div className="bg-white rounded-lg border border-gray-200 p-6 max-h-[600px] overflow-y-auto">
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          onDragStart={handleDragStart}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
+            <div className="space-y-2">
+              {items.map((item) => (
+                <SortableItem key={item.id} item={item} />
+              ))}
+            </div>
+          </SortableContext>
+        </DndContext>
+      </div>
+    </div>
+  );
+}
+

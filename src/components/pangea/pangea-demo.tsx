@@ -1,0 +1,103 @@
+import { DragDropContext, Droppable, type DropResult } from '@hello-pangea/dnd';
+import { useCallback, useEffect, useState } from 'react';
+
+import { ListSizeSelector } from '@/components/list-size-selector';
+import { DraggableItem } from '@/components/pangea/draggable-item';
+import { PerformanceStats } from '@/components/performance-stats';
+import { usePerformance } from '@/hooks/use-performance';
+import { LIST_SIZES, type ListItem, type ListSize } from '@/types';
+import { generateListItems } from '@/utils/list-generator';
+
+export function PangeaDemo() {
+  const [listSize, setListSize] = useState<ListSize>('small');
+  const [items, setItems] = useState(() => generateListItems(LIST_SIZES.small));
+  const {
+    metrics,
+    startRenderMeasure,
+    endRenderMeasure,
+    startDragMeasure,
+    endDragMeasure,
+    resetMetrics,
+  } = usePerformance();
+
+  useEffect(() => {
+    startRenderMeasure();
+    setItems(generateListItems(LIST_SIZES[listSize]));
+    // Use requestAnimationFrame to measure after render
+    requestAnimationFrame(() => {
+      endRenderMeasure();
+    });
+  }, [listSize, startRenderMeasure, endRenderMeasure]);
+
+  const handleDragStart = useCallback(
+    // initial: DragStart
+    () => {
+      startDragMeasure();
+    },
+    [startDragMeasure]
+  );
+
+  const handleDragEnd = useCallback(
+    (result: DropResult) => {
+      endDragMeasure();
+
+      if (!result.destination) {
+        return;
+      }
+
+      const sourceIndex = result.source.index;
+      const destinationIndex = result.destination.index;
+
+      if (sourceIndex === destinationIndex) {
+        return;
+      }
+
+      setItems((currentItems) => {
+        const newItems = Array.from(currentItems);
+        const [removed] = newItems.splice(sourceIndex, 1);
+        newItems.splice(destinationIndex, 0, removed);
+        return newItems;
+      });
+    },
+    [endDragMeasure]
+  );
+
+  const handleSizeChange = useCallback(
+    (size: ListSize) => {
+      setListSize(size);
+      resetMetrics();
+    },
+    [resetMetrics]
+  );
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold text-gray-900">@hello-pangea/dnd Demo</h2>
+        <ListSizeSelector selectedSize={listSize} onSizeChange={handleSizeChange} />
+      </div>
+
+      <PerformanceStats metrics={metrics} listSize={items.length} />
+
+      <div className="bg-white rounded-lg border border-gray-200 p-6 max-h-[600px] overflow-y-auto">
+        <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+          <Droppable droppableId="list">
+            {(provided) => (
+              <div
+                {...provided.droppableProps}
+                ref={provided.innerRef}
+                className="space-y-2"
+              >
+                {items.map((item: ListItem, index: number) => (
+                  <DraggableItem key={item.id} item={item} index={index} />
+                ))}
+                {provided.placeholder}
+              </div>
+            )}
+          </Droppable>
+        </DragDropContext>
+      </div>
+    </div>
+  );
+}
+
