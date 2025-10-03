@@ -92,11 +92,12 @@ export function App() {
           </div>
           
           <div className="bg-amber-50 rounded-lg p-6 border border-amber-200">
-            <h3 className="text-lg font-semibold mb-3 text-amber-900">⚠️ Extra Large List (1000 items)</h3>
+            <h3 className="text-lg font-semibold mb-3 text-amber-900">⚠️ Large Lists (1000+ items)</h3>
             <p className="text-sm text-amber-800">
-              The XLarge option is designed for stress testing. Rendering 1000 items may cause noticeable 
-              performance degradation depending on your device. This helps identify the practical limits 
-              of each library and is useful for planning virtualization strategies in production apps.
+              The XLarge (1000) and XXLarge (3000) options are designed for extreme stress testing. 
+              Rendering thousands of items will cause significant performance degradation. This helps identify 
+              the practical limits of each library and demonstrates why virtualization (react-window, react-virtual) 
+              is essential for production apps with large datasets.
             </p>
           </div>
         </footer>
@@ -116,10 +117,10 @@ function TabButton({ active, onClick, children }: TabButtonProps) {
     <button
       type="button"
       onClick={onClick}
-      className={`px-6 py-3 rounded-lg font-semibold transition-all ${
+      className={`px-6 py-3 rounded-lg font-semibold transition-all duration-200 cursor-pointer ${
         active
           ? 'bg-blue-600 text-white shadow-lg scale-105'
-          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50'
+          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 hover:shadow-md hover:scale-102'
       }`}
     >
       {children}

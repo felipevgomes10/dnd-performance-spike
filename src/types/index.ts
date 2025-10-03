@@ -12,12 +12,13 @@ export interface PerformanceMetrics {
   reorderTime: number;
 }
 
-export type ListSize = 'small' | 'medium' | 'large' | 'xlarge';
+export type ListSize = 'small' | 'medium' | 'large' | 'xlarge' | 'xxlarge';
 
 export const LIST_SIZES: Record<ListSize, number> = {
   small: 10,
   medium: 50,
   large: 150,
   xlarge: 1000,
+  xxlarge: 3000,
 } as const;
 

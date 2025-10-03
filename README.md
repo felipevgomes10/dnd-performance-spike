@@ -9,7 +9,7 @@ This project helps developers make informed decisions when choosing a drag-and-d
 ## 🚀 Features
 
 - **Two Library Implementations**: Side-by-side comparison of @dnd-kit and @hello-pangea/dnd
-- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), and extra-large (1000 items) lists
+- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), extra-large (1000 items), and extra-extra-large (3000 items) lists
 - **URL-Based State**: Demo type and list size are stored in the URL using React Router
   - Share specific test configurations via URL (e.g., `?demo=dnd-kit&size=large`)
   - Browser history support - back/forward buttons work as expected
@@ -111,6 +111,7 @@ You can share specific test configurations by copying the URL:
 2. **Medium Lists (50 items)**: Good test for typical use cases
 3. **Large Lists (150 items)**: Stress test to identify performance bottlenecks
 4. **Extra Large Lists (1000 items)**: Extreme stress test for real-world performance limits
+5. **Extra Extra Large Lists (3000 items)**: Maximum stress test - virtualization becomes essential
 
 ### Tips for Testing
 
