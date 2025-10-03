@@ -1,129 +1,91 @@
 import { useEffect } from 'react';
+
 import { useSearchParams } from 'react-router';
 
-import { DndKitDemo } from '@/components/dnd-kit/dnd-kit-demo';
-import { PangeaDemo } from '@/components/pangea/pangea-demo';
-import type { ListSize } from '@/types';
+import { TabButton } from '@/common/components/tab-button/tab-button.component';
+import { DEFAULT_DEMO, DEFAULT_SIZE } from '@/common/router/constants/router.constants';
+import { DemoType } from '@/common/router/enums/demo-type.enum';
+import { RouteQuery } from '@/common/router/enums/route-query.enum';
+import { DndKitDemo } from '@/dnd-kit/components/dnd-kit-demo/dnd-kit-demo.component';
+import { PangeaDemo } from '@/pangea-dnd/components/pangea-demo/pangea-demo.component';
 
-type DemoType = 'dnd-kit' | 'pangea';
+import type { ListSize } from '@/common/list/components/list-size-selector/enums/list-size.enum';
 
-const DEFAULT_DEMO: DemoType = 'dnd-kit';
-const DEFAULT_SIZE: ListSize = 'small';
-
-export function App() {
+function App() {
   const [searchParams, setSearchParams] = useSearchParams();
+  
+  const demo = (searchParams.get(RouteQuery.DEMO) as DemoType | null) ?? DEFAULT_DEMO;
+  const size = (searchParams.get(RouteQuery.SIZE) as ListSize | null) ?? DEFAULT_SIZE;
 
-  // Set defaults if URL parameters are missing
+  // Set default URL parameters on initial load
   useEffect(() => {
-    const demo = searchParams.get('demo');
-    const size = searchParams.get('size');
-
-    if (!demo || !size) {
+    if (!searchParams.get(RouteQuery.DEMO) || !searchParams.get(RouteQuery.SIZE)) {
       setSearchParams(
-        { 
-          demo: demo ?? DEFAULT_DEMO, 
-          size: size ?? DEFAULT_SIZE 
-        },
+        { [RouteQuery.DEMO]: DEFAULT_DEMO, [RouteQuery.SIZE]: DEFAULT_SIZE },
         { replace: true }
       );
     }
   }, [searchParams, setSearchParams]);
 
-  const demo = (searchParams.get('demo') ?? DEFAULT_DEMO) as DemoType;
-  const size = (searchParams.get('size') ?? DEFAULT_SIZE) as ListSize;
-
   const handleDemoChange = (newDemo: DemoType) => {
-    setSearchParams({ demo: newDemo, size });
+    setSearchParams({ [RouteQuery.DEMO]: newDemo, [RouteQuery.SIZE]: size });
   };
 
   const handleSizeChange = (newSize: ListSize) => {
-    setSearchParams({ demo, size: newSize });
+    setSearchParams({ [RouteQuery.DEMO]: demo, [RouteQuery.SIZE]: newSize });
   };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-        <header className="mb-12">
-          <h1 className="text-4xl font-bold text-gray-900 mb-4">
+      <div className="container mx-auto px-4 py-8">
+        <header className="mb-8 text-center">
+          <h1 className="text-4xl font-bold text-gray-900 mb-2">
             Drag & Drop Performance Comparison
           </h1>
-          <p className="text-lg text-gray-600 mb-8">
-            Compare the performance of @dnd-kit and @hello-pangea/dnd with lists from 10 to 1000 items
+          <p className="text-gray-600 max-w-2xl mx-auto">
+            Compare the performance of @dnd-kit and @hello-pangea/dnd libraries with lists ranging from 10 to 3000 items.
+            Test with virtualization enabled (⚡) to see dramatic performance improvements.
           </p>
-          
-          <nav className="flex gap-4">
-            <TabButton
-              active={demo === 'dnd-kit'}
-              onClick={() => {
-                handleDemoChange('dnd-kit');
-              }}
-            >
-              @dnd-kit
-            </TabButton>
-            <TabButton
-              active={demo === 'pangea'}
-              onClick={() => {
-                handleDemoChange('pangea');
-              }}
-            >
-              @hello-pangea/dnd
-            </TabButton>
-          </nav>
         </header>
 
-        <main>
-          {demo === 'dnd-kit' ? (
+        <div className="mb-6 flex justify-center gap-4">
+          <TabButton
+            active={demo === DemoType.DND_KIT}
+            onClick={() => { handleDemoChange(DemoType.DND_KIT); }}
+          >
+            @dnd-kit
+          </TabButton>
+          <TabButton
+            active={demo === DemoType.PANGEA}
+            onClick={() => { handleDemoChange(DemoType.PANGEA); }}
+          >
+            @hello-pangea/dnd
+          </TabButton>
+        </div>
+
+        <div className="mb-8 bg-yellow-50 border border-yellow-200 rounded-lg p-4">
+          <h3 className="font-semibold text-yellow-800 mb-2">⚠️ Performance Warning</h3>
+          <p className="text-sm text-yellow-700">
+            Lists without virtualization (XLarge and XXLarge options) render all items and may cause
+            browser lag. The virtualized options (XLarge ⚡ and XXLarge ⚡) only render visible items
+            for optimal performance. For production use with 1000+ items, virtualization is essential.
+          </p>
+        </div>
+
+        <div className="bg-white rounded-xl shadow-lg p-8">
+          {demo === DemoType.DND_KIT ? (
             <DndKitDemo key={size} initialSize={size} onSizeChange={handleSizeChange} />
           ) : (
             <PangeaDemo key={size} initialSize={size} onSizeChange={handleSizeChange} />
           )}
-        </main>
+        </div>
 
-        <footer className="mt-12 pt-8 border-t border-gray-200 space-y-4">
-          <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
-            <h3 className="text-lg font-semibold mb-3 text-blue-900">Performance Testing Guide</h3>
-            <ul className="space-y-2 text-sm text-blue-800">
-              <li>• <strong>Initial Render:</strong> Time taken to render the list initially</li>
-              <li>• <strong>Drag Duration:</strong> Time from drag start to drag end</li>
-              <li>• <strong>Red metrics:</strong> Indicate potential performance issues</li>
-              <li>• Switch between list sizes to see how each library handles different loads</li>
-              <li>• Try dragging items from top to bottom to test worst-case scenarios</li>
-            </ul>
-          </div>
-          
-          <div className="bg-amber-50 rounded-lg p-6 border border-amber-200">
-            <h3 className="text-lg font-semibold mb-3 text-amber-900">⚠️ Large Lists (1000+ items)</h3>
-            <p className="text-sm text-amber-800">
-              The XLarge (1000) and XXLarge (3000) options are designed for extreme stress testing. 
-              Rendering thousands of items will cause significant performance degradation. This helps identify 
-              the practical limits of each library and demonstrates why virtualization (react-window, react-virtual) 
-              is essential for production apps with large datasets.
-            </p>
-          </div>
+        <footer className="mt-8 text-center text-sm text-gray-500">
+          <p>Built with React 19, TypeScript, Tailwind CSS 4, and Vite</p>
         </footer>
       </div>
     </div>
   );
 }
 
-interface TabButtonProps {
-  active: boolean;
-  onClick: () => void;
-  children: React.ReactNode;
-}
-
-function TabButton({ active, onClick, children }: TabButtonProps) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className={`px-6 py-3 rounded-lg font-semibold transition-all duration-200 cursor-pointer ${
-        active
-          ? 'bg-blue-600 text-white shadow-lg scale-105'
-          : 'bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 hover:border-gray-400 hover:shadow-md hover:scale-102'
-      }`}
-    >
-      {children}
-    </button>
-  );
-}
+export default App;

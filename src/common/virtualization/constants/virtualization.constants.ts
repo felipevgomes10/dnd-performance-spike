@@ -1,0 +1,6 @@
+export const VIRTUALIZATION_CONFIG = {
+  ITEM_HEIGHT: 68,
+  CONTAINER_HEIGHT: 600,
+  OVERSCAN: 3,
+} as const;
+

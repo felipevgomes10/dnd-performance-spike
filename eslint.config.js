@@ -3,14 +3,14 @@ import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
 import reactRefresh from 'eslint-plugin-react-refresh'
 import tseslint from 'typescript-eslint'
-import { defineConfig, globalIgnores } from 'eslint/config'
 import reactX from 'eslint-plugin-react-x'
 import reactDom from 'eslint-plugin-react-dom'
-import importX from 'eslint-plugin-import-x'
 import noRelativeImportPaths from 'eslint-plugin-no-relative-import-paths'
+import simpleImportSort from 'eslint-plugin-simple-import-sort'
+import unusedImports from 'eslint-plugin-unused-imports'
 
-export default defineConfig([
-  globalIgnores(['dist']),
+export default tseslint.config(
+  { ignores: ['dist'] },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -26,13 +26,9 @@ export default defineConfig([
       reactDom.configs.recommended,
     ],
     plugins: {
-      'import-x': importX,
       'no-relative-import-paths': noRelativeImportPaths,
-    },
-    settings: {
-      'import-x/resolver': {
-        typescript: true,
-      },
+      'simple-import-sort': simpleImportSort,
+      'unused-imports': unusedImports,
     },
     languageOptions: {
       ecmaVersion: 2020,
@@ -52,32 +48,28 @@ export default defineConfig([
         },
       ],
 
-      'import-x/no-relative-packages': 'error',
-      'import-x/order': [
+      'simple-import-sort/imports': [
         'error',
         {
-          'groups': [
-            'builtin',
-            'external',
-            'internal',
-            ['parent', 'sibling'],
-            'index',
-            'object',
-            'type',
+          groups: [
+            ['^react$'],
+            ['^@?\\w'],
+            ['^'],
+            ['^\\.'],
+            ['^.+\\u0000$'],
+            ['^node:'],
+            ['^\\u0000'],
           ],
-          'pathGroups': [
-            {
-              pattern: '@/**',
-              group: 'internal',
-              position: 'before',
-            },
-          ],
-          'pathGroupsExcludedImportTypes': ['builtin'],
-          'newlines-between': 'always',
-          'alphabetize': {
-            order: 'asc',
-            caseInsensitive: true,
-          },
+        },
+      ],
+
+      'unused-imports/no-unused-vars': [
+        'warn',
+        {
+          vars: 'all',
+          varsIgnorePattern: '^_',
+          args: 'after-used',
+          argsIgnorePattern: '^_',
         },
       ],
       
@@ -89,6 +81,8 @@ export default defineConfig([
           prefix: '@',
         },
       ],
+
+      '@typescript-eslint/no-unused-vars': 'off',
     },
   },
   {
@@ -97,4 +91,4 @@ export default defineConfig([
       '@typescript-eslint/no-non-null-assertion': 'off',
     },
   }
-])
+)
