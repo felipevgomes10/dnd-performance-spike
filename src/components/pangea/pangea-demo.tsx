@@ -1,5 +1,5 @@
 import { DragDropContext, Droppable, type DropResult } from '@hello-pangea/dnd';
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { ListSizeSelector } from '@/components/list-size-selector';
 import { DraggableItem } from '@/components/pangea/draggable-item';
@@ -16,6 +16,8 @@ interface PangeaDemoProps {
 export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
   const [listSize, setListSize] = useState<ListSize>(initialSize);
   const [items, setItems] = useState(() => generateListItems(LIST_SIZES[initialSize]));
+  const parentRef = useRef<HTMLDivElement>(null);
+  
   const {
     metrics,
     startRenderMeasure,
@@ -26,6 +28,35 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
     endReorderMeasure,
     resetMetrics,
   } = usePerformance();
+
+  // Enable virtualization for -virt list sizes
+  const shouldVirtualize = listSize === 'xlarge-virt' || listSize === 'xxlarge-virt';
+  const [scrollTop, setScrollTop] = useState(0);
+
+  // Simple window-based virtualization that preserves DOM structure for drag and drop
+  const itemHeight = 68; // Approximate height including gap
+  const containerHeight = 600;
+  const overscan = 3;
+  
+  const visibleRange = useMemo(() => {
+    if (!shouldVirtualize) {
+      return { start: 0, end: items.length };
+    }
+    
+    const start = Math.max(0, Math.floor(scrollTop / itemHeight) - overscan);
+    const visibleCount = Math.ceil(containerHeight / itemHeight);
+    const end = Math.min(items.length, start + visibleCount + overscan * 2);
+    
+    return { start, end };
+  }, [shouldVirtualize, scrollTop, items.length]);
+
+  const visibleItems = useMemo(() => {
+    if (!shouldVirtualize) return items;
+    return items.slice(visibleRange.start, visibleRange.end);
+  }, [items, shouldVirtualize, visibleRange]);
+
+  const paddingTop = shouldVirtualize ? visibleRange.start * itemHeight : 0;
+  const paddingBottom = shouldVirtualize ? (items.length - visibleRange.end) * itemHeight : 0;
 
   useEffect(() => {
     startRenderMeasure();
@@ -85,11 +116,15 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
 
   // Memoize items rendering to avoid unnecessary re-renders
   const itemsList = useMemo(
-    () =>
-      items.map((item: ListItem, index: number) => (
-        <DraggableItem key={item.id} item={item} index={index} />
-      )),
-    [items]
+    () => {
+      const itemsToRender = shouldVirtualize ? visibleItems : items;
+      const startIndex = shouldVirtualize ? visibleRange.start : 0;
+      
+      return itemsToRender.map((item: ListItem, idx: number) => (
+        <DraggableItem key={item.id} item={item} index={startIndex + idx} />
+      ));
+    },
+    [items, visibleItems, shouldVirtualize, visibleRange.start]
   );
 
   return (
@@ -101,7 +136,21 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
 
       <PerformanceStats metrics={metrics} listSize={items.length} />
 
-      <div className="bg-white rounded-lg border border-gray-200 p-6 max-h-[600px] overflow-y-auto">
+      {shouldVirtualize && (
+        <div className="text-sm text-blue-600 bg-blue-50 border border-blue-200 rounded px-3 py-2">
+          ⚡ Virtualization enabled - Rendering {visibleRange.end - visibleRange.start} of {items.length} items
+        </div>
+      )}
+
+      <div 
+        ref={parentRef}
+        className="bg-white rounded-lg border border-gray-200 p-6 max-h-[600px] overflow-y-auto"
+        onScroll={(e) => {
+          if (shouldVirtualize) {
+            setScrollTop(e.currentTarget.scrollTop);
+          }
+        }}
+      >
         <DragDropContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <Droppable droppableId="list">
             {(provided) => (
@@ -110,7 +159,13 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
                 ref={provided.innerRef}
                 className="space-y-2"
               >
+                {shouldVirtualize && paddingTop > 0 && (
+                  <div style={{ height: `${String(paddingTop)}px` }} />
+                )}
                 {itemsList}
+                {shouldVirtualize && paddingBottom > 0 && (
+                  <div style={{ height: `${String(paddingBottom)}px` }} />
+                )}
                 {provided.placeholder}
               </div>
             )}

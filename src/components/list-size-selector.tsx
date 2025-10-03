@@ -11,7 +11,9 @@ export function ListSizeSelector({ selectedSize, onSizeChange }: ListSizeSelecto
     { key: 'medium', label: `Medium (${String(LIST_SIZES.medium)})` },
     { key: 'large', label: `Large (${String(LIST_SIZES.large)})` },
     { key: 'xlarge', label: `XLarge (${String(LIST_SIZES.xlarge)})` },
+    { key: 'xlarge-virt', label: `XLarge ⚡ (${String(LIST_SIZES['xlarge-virt'])})` },
     { key: 'xxlarge', label: `XXLarge (${String(LIST_SIZES.xxlarge)})` },
+    { key: 'xxlarge-virt', label: `XXLarge ⚡ (${String(LIST_SIZES['xxlarge-virt'])})` },
   ];
 
   return (

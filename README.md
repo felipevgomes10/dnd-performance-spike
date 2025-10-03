@@ -9,7 +9,13 @@ This project helps developers make informed decisions when choosing a drag-and-d
 ## 🚀 Features
 
 - **Two Library Implementations**: Side-by-side comparison of @dnd-kit and @hello-pangea/dnd
-- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), extra-large (1000 items), and extra-extra-large (3000 items) lists
+- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), extra-large (1000 items), extra-large-virtualized (1000 items ⚡), extra-extra-large (3000 items), and extra-extra-large-virtualized (3000 items ⚡)
+- **Separate Virtualized List Options**: Direct comparison between standard and virtualized rendering
+  - Standard options (XLarge, XXLarge): Render all items
+  - Virtualized options (XLarge ⚡, XXLarge ⚡): Render only visible items using window-based virtualization
+  - Window virtualization renders ~15-20 items instead of all 1000-3000
+  - Side-by-side performance comparison
+  - Full drag-and-drop functionality maintained in both modes
 - **URL-Based State**: Demo type and list size are stored in the URL using React Router
   - Share specific test configurations via URL (e.g., `?demo=dnd-kit&size=large`)
   - Browser history support - back/forward buttons work as expected
@@ -17,6 +23,8 @@ This project helps developers make informed decisions when choosing a drag-and-d
 - **Performance Metrics**:
   - Initial render time
   - Drag operation duration
+  - Reorder time after drop
+  - Total operation time
   - Visual indicators for performance issues
 - **Modern Tech Stack**: React 19, TypeScript, Tailwind CSS 4, Vite, React Router
 - **Best Practices**: Clean code, reusable components, proper type safety
@@ -98,11 +106,13 @@ This project follows industry best practices:
 
 The app automatically sets default URL parameters on first load:
 - **demo**: `dnd-kit` or `pangea` - which library to test (default: `dnd-kit`)
-- **size**: `small`, `medium`, `large`, or `xlarge` - list size (default: `small`)
+- **size**: `small`, `medium`, `large`, `xlarge`, `xlarge-virt`, `xxlarge`, or `xxlarge-virt` - list size (default: `small`)
 
 You can share specific test configurations by copying the URL:
 - `http://localhost:5173/` → automatically redirects to `?demo=dnd-kit&size=small`
-- `http://localhost:5173/?demo=pangea&size=xlarge` - Test Pangea with 1000 items
+- `http://localhost:5173/?demo=pangea&size=xlarge` - Test Pangea with 1000 items (no virtualization)
+- `http://localhost:5173/?demo=dnd-kit&size=xlarge-virt` - Test dnd-kit with 1000 items (virtualized)
+- `http://localhost:5173/?demo=pangea&size=xxlarge-virt` - Test Pangea with 3000 items (virtualized)
 - `http://localhost:5173/?demo=dnd-kit&size=large` - Test dnd-kit with 150 items
 
 ### Testing Scenarios
@@ -110,12 +120,24 @@ You can share specific test configurations by copying the URL:
 1. **Small Lists (10 items)**: Both libraries perform excellently
 2. **Medium Lists (50 items)**: Good test for typical use cases
 3. **Large Lists (150 items)**: Stress test to identify performance bottlenecks
-4. **Extra Large Lists (1000 items)**: Extreme stress test for real-world performance limits
-5. **Extra Extra Large Lists (3000 items)**: Maximum stress test - virtualization becomes essential
+4. **Extra Large Lists (1000 items)**: 
+   - **XLarge**: All 1000 items rendered - stress test
+   - **XLarge ⚡**: Only ~15-20 visible items rendered with padding spacers
+   - Direct performance comparison between approaches
+   - Tests real-world high-volume scenarios
+   - Full drag-and-drop works in both modes
+5. **Extra Extra Large Lists (3000 items)**: 
+   - **XXLarge**: All 3000 items rendered - extreme stress test
+   - **XXLarge ⚡**: Only ~15-20 visible items rendered - smooth and fast
+   - Demonstrates virtualization necessity for very large lists
+   - Drag-and-drop remains fully functional with virtualization
 
 ### Tips for Testing
 
 - **Each list size change triggers a complete remount** - this simulates loading a fresh page with that list size
+- **For large lists (1000+)**: Compare standard vs virtualized (⚡) options side-by-side
+  - Standard (XLarge/XXLarge): See the real cost of rendering thousands of items
+  - Virtualized (⚡): Experience smooth render and scroll performance
 - Drag items from top to bottom for worst-case scenarios
 - Test on different devices (desktop, mobile)
 - Use browser DevTools Performance tab for detailed analysis
@@ -155,6 +177,10 @@ You can share specific test configurations by copying the URL:
 - **Optimized Animation Control**: `animateLayoutChanges` only animates when necessary
 - **Rounded Transforms**: Integer pixel values prevent sub-pixel rendering issues
 - **Removed CSS Transitions**: No conflicting Tailwind transitions on draggable elements
+- **Window-Based Virtualization**: Virtualized lists render only visible items (~15-20 items)
+  - Scroll-based window calculation for visible range
+  - Padding spacers maintain proper scroll height
+  - Full drag-and-drop compatibility preserved
 
 ### @hello-pangea/dnd
 
@@ -177,6 +203,10 @@ You can share specific test configurations by copying the URL:
 - **Memoized Items List**: useMemo prevents re-creating the entire list on each render
 - **Removed CSS Transitions**: No conflicting Tailwind animations
 - **Enhanced Opacity**: Reduced opacity (0.4) for clearer drag feedback
+- **Window-Based Virtualization**: Virtualized lists render only visible items (~15-20 items)
+  - Scroll-based window calculation for visible range
+  - Padding spacers maintain proper scroll height
+  - Full drag-and-drop compatibility preserved
 
 ## 🛠️ Technologies Used
 
@@ -187,6 +217,7 @@ You can share specific test configurations by copying the URL:
 - **Vite 7**: Fast build tool
 - **@dnd-kit**: Modern drag-and-drop library
 - **@hello-pangea/dnd**: Mature drag-and-drop library
+- **Custom Window Virtualization**: Scroll-based rendering optimization compatible with drag-and-drop
 
 ## 📝 License
 
