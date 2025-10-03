@@ -11,11 +11,12 @@ export interface PerformanceMetrics {
   totalDragTime: number;
 }
 
-export type ListSize = 'small' | 'medium' | 'large';
+export type ListSize = 'small' | 'medium' | 'large' | 'xlarge';
 
 export const LIST_SIZES: Record<ListSize, number> = {
   small: 10,
   medium: 50,
   large: 150,
+  xlarge: 1000,
 } as const;
 

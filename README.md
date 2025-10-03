@@ -9,12 +9,16 @@ This project helps developers make informed decisions when choosing a drag-and-d
 ## 🚀 Features
 
 - **Two Library Implementations**: Side-by-side comparison of @dnd-kit and @hello-pangea/dnd
-- **Multiple List Sizes**: Test with small (10 items), medium (50 items), and large (150 items) lists
+- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), and extra-large (1000 items) lists
+- **URL-Based State**: Demo type and list size are stored in the URL using React Router
+  - Share specific test configurations via URL (e.g., `?demo=dnd-kit&size=large`)
+  - Browser history support - back/forward buttons work as expected
+  - Automatic component remounting on URL parameter changes for accurate first-render metrics
 - **Performance Metrics**:
   - Initial render time
   - Drag operation duration
   - Visual indicators for performance issues
-- **Modern Tech Stack**: React 19, TypeScript, Tailwind CSS 4, Vite
+- **Modern Tech Stack**: React 19, TypeScript, Tailwind CSS 4, Vite, React Router
 - **Best Practices**: Clean code, reusable components, proper type safety
 
 ## 📦 Installation
@@ -79,21 +83,39 @@ This project follows industry best practices:
 ## 📊 Performance Testing Guide
 
 1. **Initial Render**: Measures how quickly the library can render the initial list
+   - **Important**: When you change list sizes via the UI or URL, React Router's `useSearchParams` triggers a complete component remount
+   - The `key` prop uses the `size` URL parameter, forcing React to unmount and remount the demo component
+   - This ensures you're measuring true first-render performance, not update performance
+   - All internal state, DOM nodes, and library contexts are destroyed and recreated
 2. **Drag Duration**: Measures the time from drag start to drag end
 3. **Red Metrics**: Indicates potential performance issues (>100ms for render, >50ms for drag)
+
+### URL Parameters
+
+The app automatically sets default URL parameters on first load:
+- **demo**: `dnd-kit` or `pangea` - which library to test (default: `dnd-kit`)
+- **size**: `small`, `medium`, `large`, or `xlarge` - list size (default: `small`)
+
+You can share specific test configurations by copying the URL:
+- `http://localhost:5173/` → automatically redirects to `?demo=dnd-kit&size=small`
+- `http://localhost:5173/?demo=pangea&size=xlarge` - Test Pangea with 1000 items
+- `http://localhost:5173/?demo=dnd-kit&size=large` - Test dnd-kit with 150 items
 
 ### Testing Scenarios
 
 1. **Small Lists (10 items)**: Both libraries perform excellently
 2. **Medium Lists (50 items)**: Good test for typical use cases
 3. **Large Lists (150 items)**: Stress test to identify performance bottlenecks
+4. **Extra Large Lists (1000 items)**: Extreme stress test for real-world performance limits
 
 ### Tips for Testing
 
+- **Each list size change triggers a complete remount** - this simulates loading a fresh page with that list size
 - Drag items from top to bottom for worst-case scenarios
 - Test on different devices (desktop, mobile)
 - Use browser DevTools Performance tab for detailed analysis
 - Test with CPU throttling enabled (6x slowdown) to simulate low-end devices
+- Watch the Initial Render metric - this shows the cost of mounting the entire drag-and-drop system
 
 ## 🔍 Library Comparison
 
@@ -135,6 +157,7 @@ This project follows industry best practices:
 ## 🛠️ Technologies Used
 
 - **React 19**: Latest React with improved performance
+- **React Router 7**: Declarative routing and URL state management
 - **TypeScript 5.9**: Full type safety
 - **Tailwind CSS 4**: Utility-first styling
 - **Vite 7**: Fast build tool

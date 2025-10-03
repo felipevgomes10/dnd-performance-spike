@@ -36,9 +36,14 @@ const dropAnimationConfig: DropAnimation = {
   }),
 };
 
-export function DndKitDemo() {
-  const [listSize, setListSize] = useState<ListSize>('small');
-  const [items, setItems] = useState(() => generateListItems(LIST_SIZES.small));
+interface DndKitDemoProps {
+  initialSize: ListSize;
+  onSizeChange: (size: ListSize) => void;
+}
+
+export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
+  const [listSize, setListSize] = useState<ListSize>(initialSize);
+  const [items, setItems] = useState(() => generateListItems(LIST_SIZES[initialSize]));
   const [activeId, setActiveId] = useState<string | null>(null);
   
   const {
@@ -111,8 +116,9 @@ export function DndKitDemo() {
     (size: ListSize) => {
       setListSize(size);
       resetMetrics();
+      onSizeChange(size);
     },
-    [resetMetrics]
+    [resetMetrics, onSizeChange]
   );
 
   return (

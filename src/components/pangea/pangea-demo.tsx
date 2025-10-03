@@ -8,9 +8,14 @@ import { usePerformance } from '@/hooks/use-performance';
 import { LIST_SIZES, type ListItem, type ListSize } from '@/types';
 import { generateListItems } from '@/utils/list-generator';
 
-export function PangeaDemo() {
-  const [listSize, setListSize] = useState<ListSize>('small');
-  const [items, setItems] = useState(() => generateListItems(LIST_SIZES.small));
+interface PangeaDemoProps {
+  initialSize: ListSize;
+  onSizeChange: (size: ListSize) => void;
+}
+
+export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
+  const [listSize, setListSize] = useState<ListSize>(initialSize);
+  const [items, setItems] = useState(() => generateListItems(LIST_SIZES[initialSize]));
   const {
     metrics,
     startRenderMeasure,
@@ -66,8 +71,9 @@ export function PangeaDemo() {
     (size: ListSize) => {
       setListSize(size);
       resetMetrics();
+      onSizeChange(size);
     },
-    [resetMetrics]
+    [resetMetrics, onSizeChange]
   );
 
   return (

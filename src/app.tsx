@@ -1,12 +1,44 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
+import { useSearchParams } from 'react-router';
 
 import { DndKitDemo } from '@/components/dnd-kit/dnd-kit-demo';
 import { PangeaDemo } from '@/components/pangea/pangea-demo';
+import type { ListSize } from '@/types';
 
 type DemoType = 'dnd-kit' | 'pangea';
 
+const DEFAULT_DEMO: DemoType = 'dnd-kit';
+const DEFAULT_SIZE: ListSize = 'small';
+
 export function App() {
-  const [activeDemo, setActiveDemo] = useState<DemoType>('dnd-kit');
+  const [searchParams, setSearchParams] = useSearchParams();
+
+  // Set defaults if URL parameters are missing
+  useEffect(() => {
+    const demo = searchParams.get('demo');
+    const size = searchParams.get('size');
+
+    if (!demo || !size) {
+      setSearchParams(
+        { 
+          demo: demo ?? DEFAULT_DEMO, 
+          size: size ?? DEFAULT_SIZE 
+        },
+        { replace: true }
+      );
+    }
+  }, [searchParams, setSearchParams]);
+
+  const demo = (searchParams.get('demo') ?? DEFAULT_DEMO) as DemoType;
+  const size = (searchParams.get('size') ?? DEFAULT_SIZE) as ListSize;
+
+  const handleDemoChange = (newDemo: DemoType) => {
+    setSearchParams({ demo: newDemo, size });
+  };
+
+  const handleSizeChange = (newSize: ListSize) => {
+    setSearchParams({ demo, size: newSize });
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
@@ -16,22 +48,22 @@ export function App() {
             Drag & Drop Performance Comparison
           </h1>
           <p className="text-lg text-gray-600 mb-8">
-            Compare the performance of @dnd-kit and @hello-pangea/dnd with different list sizes
+            Compare the performance of @dnd-kit and @hello-pangea/dnd with lists from 10 to 1000 items
           </p>
           
           <nav className="flex gap-4">
             <TabButton
-              active={activeDemo === 'dnd-kit'}
+              active={demo === 'dnd-kit'}
               onClick={() => {
-                setActiveDemo('dnd-kit');
+                handleDemoChange('dnd-kit');
               }}
             >
               @dnd-kit
             </TabButton>
             <TabButton
-              active={activeDemo === 'pangea'}
+              active={demo === 'pangea'}
               onClick={() => {
-                setActiveDemo('pangea');
+                handleDemoChange('pangea');
               }}
             >
               @hello-pangea/dnd
@@ -40,10 +72,14 @@ export function App() {
         </header>
 
         <main>
-          {activeDemo === 'dnd-kit' ? <DndKitDemo /> : <PangeaDemo />}
+          {demo === 'dnd-kit' ? (
+            <DndKitDemo key={size} initialSize={size} onSizeChange={handleSizeChange} />
+          ) : (
+            <PangeaDemo key={size} initialSize={size} onSizeChange={handleSizeChange} />
+          )}
         </main>
 
-        <footer className="mt-12 pt-8 border-t border-gray-200">
+        <footer className="mt-12 pt-8 border-t border-gray-200 space-y-4">
           <div className="bg-blue-50 rounded-lg p-6 border border-blue-200">
             <h3 className="text-lg font-semibold mb-3 text-blue-900">Performance Testing Guide</h3>
             <ul className="space-y-2 text-sm text-blue-800">
@@ -53,6 +89,15 @@ export function App() {
               <li>• Switch between list sizes to see how each library handles different loads</li>
               <li>• Try dragging items from top to bottom to test worst-case scenarios</li>
             </ul>
+          </div>
+          
+          <div className="bg-amber-50 rounded-lg p-6 border border-amber-200">
+            <h3 className="text-lg font-semibold mb-3 text-amber-900">⚠️ Extra Large List (1000 items)</h3>
+            <p className="text-sm text-amber-800">
+              The XLarge option is designed for stress testing. Rendering 1000 items may cause noticeable 
+              performance degradation depending on your device. This helps identify the practical limits 
+              of each library and is useful for planning virtualization strategies in production apps.
+            </p>
           </div>
         </footer>
       </div>

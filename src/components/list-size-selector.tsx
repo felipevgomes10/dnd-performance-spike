@@ -10,10 +10,11 @@ export function ListSizeSelector({ selectedSize, onSizeChange }: ListSizeSelecto
     { key: 'small', label: `Small (${String(LIST_SIZES.small)})` },
     { key: 'medium', label: `Medium (${String(LIST_SIZES.medium)})` },
     { key: 'large', label: `Large (${String(LIST_SIZES.large)})` },
+    { key: 'xlarge', label: `XLarge (${String(LIST_SIZES.xlarge)})` },
   ];
 
   return (
-    <div className="flex gap-2">
+    <div className="flex flex-wrap gap-2">
       {sizes.map(({ key, label }) => (
         <button
           type="button"

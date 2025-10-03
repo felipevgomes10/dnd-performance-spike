@@ -26,7 +26,7 @@ export function SortableItem({ item }: SortableItemProps) {
 
   const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
-    transition: transition || 'transform 200ms cubic-bezier(0.25, 1, 0.5, 1)',
+    transition: transition ?? 'transform 200ms cubic-bezier(0.25, 1, 0.5, 1)',
     opacity: isDragging ? 0.3 : 1,
   };
 
