@@ -30,8 +30,8 @@ function SortableItemComponent({ item }: SortableItemProps) {
     id: item.id,
     animateLayoutChanges,
     transition: {
-      duration: 250,
-      easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
+      duration: 200,
+      easing: 'ease',
     },
   });
 
@@ -40,10 +40,10 @@ function SortableItemComponent({ item }: SortableItemProps) {
     transform: transform
       ? `translate3d(${String(Math.round(transform.x))}px, ${String(Math.round(transform.y))}px, 0) scaleX(${String(transform.scaleX)}) scaleY(${String(transform.scaleY)})`
       : undefined,
-    transition: transition ?? undefined,
+    transition: transition ?? 'transform 200ms ease',
     opacity: isDragging ? 0.4 : 1,
     // Force GPU acceleration
-    willChange: 'transform',
+    willChange: isDragging ? 'transform' : 'auto',
   };
 
   return (

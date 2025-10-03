@@ -30,8 +30,8 @@ import { LIST_SIZES, type ListSize } from '@/types';
 import { generateListItems } from '@/utils/list-generator';
 
 const dropAnimationConfig: DropAnimation = {
-  duration: 250,
-  easing: 'cubic-bezier(0.18, 0.67, 0.6, 1.22)',
+  duration: 200,
+  easing: 'ease',
   sideEffects: defaultDropAnimationSideEffects({
     styles: {
       active: {
@@ -171,9 +171,6 @@ export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
             {activeItem ? (
               <div
                 className={`${activeItem.color} p-4 rounded-lg border-2 cursor-move select-none shadow-2xl`}
-                style={{
-                  transform: 'rotate(3deg) scale(1.05)',
-                }}
               >
                 <div className="flex items-center justify-between">
                   <span className="font-medium text-gray-800">{activeItem.content}</span>
