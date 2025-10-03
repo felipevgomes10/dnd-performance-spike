@@ -105,10 +105,19 @@ This project follows industry best practices:
 - Smaller bundle size
 - Better TypeScript support
 - Active development
+- Smooth animations with DragOverlay
+- Highly customizable transitions and effects
 
 **Cons:**
 - More verbose setup
 - Steeper learning curve
+
+**Animation Features:**
+- Custom drag overlay with smooth drop animations
+- Cubic-bezier easing for natural movement
+- Activation constraint to prevent accidental drags
+- Configurable transition duration and timing
+- Visual feedback with opacity and subtle scaling
 
 ### @hello-pangea/dnd
 

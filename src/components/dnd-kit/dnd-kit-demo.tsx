@@ -5,7 +5,11 @@ import {
   PointerSensor,
   useSensor,
   useSensors,
+  DragOverlay,
   type DragEndEvent,
+  type DragStartEvent,
+  defaultDropAnimationSideEffects,
+  type DropAnimation,
 } from '@dnd-kit/core';
 import {
   arrayMove,
@@ -22,9 +26,21 @@ import { usePerformance } from '@/hooks/use-performance';
 import { LIST_SIZES, type ListSize } from '@/types';
 import { generateListItems } from '@/utils/list-generator';
 
+const dropAnimationConfig: DropAnimation = {
+  sideEffects: defaultDropAnimationSideEffects({
+    styles: {
+      active: {
+        opacity: '0.5',
+      },
+    },
+  }),
+};
+
 export function DndKitDemo() {
   const [listSize, setListSize] = useState<ListSize>('small');
   const [items, setItems] = useState(() => generateListItems(LIST_SIZES.small));
+  const [activeId, setActiveId] = useState<string | null>(null);
+  
   const {
     metrics,
     startRenderMeasure,
@@ -35,13 +51,22 @@ export function DndKitDemo() {
   } = usePerformance();
 
   const sensors = useSensors(
-    useSensor(PointerSensor),
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    }),
     useSensor(KeyboardSensor, {
       coordinateGetter: sortableKeyboardCoordinates,
     })
   );
 
   const itemIds = useMemo(() => items.map((item) => item.id), [items]);
+  
+  const activeItem = useMemo(
+    () => items.find((item) => item.id === activeId),
+    [activeId, items]
+  );
 
   useEffect(() => {
     startRenderMeasure();
@@ -53,8 +78,8 @@ export function DndKitDemo() {
   }, [listSize, startRenderMeasure, endRenderMeasure]);
 
   const handleDragStart = useCallback(
-    // event: DragStartEvent
-    () => {
+    (event: DragStartEvent) => {
+      setActiveId(event.active.id as string);
       startDragMeasure();
     },
     [startDragMeasure]
@@ -72,10 +97,15 @@ export function DndKitDemo() {
         });
       }
 
+      setActiveId(null);
       endDragMeasure();
     },
     [endDragMeasure]
   );
+
+  const handleDragCancel = useCallback(() => {
+    setActiveId(null);
+  }, []);
 
   const handleSizeChange = useCallback(
     (size: ListSize) => {
@@ -100,6 +130,7 @@ export function DndKitDemo() {
           collisionDetection={closestCenter}
           onDragStart={handleDragStart}
           onDragEnd={handleDragEnd}
+          onDragCancel={handleDragCancel}
         >
           <SortableContext items={itemIds} strategy={verticalListSortingStrategy}>
             <div className="space-y-2">
@@ -108,6 +139,18 @@ export function DndKitDemo() {
               ))}
             </div>
           </SortableContext>
+          <DragOverlay dropAnimation={dropAnimationConfig}>
+            {activeItem ? (
+              <div
+                className={`${activeItem.color} p-4 rounded-lg border-2 cursor-move select-none shadow-2xl scale-105 rotate-2`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="font-medium text-gray-800">{activeItem.content}</span>
+                  <span className="text-sm text-gray-500">ID: {activeItem.id}</span>
+                </div>
+              </div>
+            ) : null}
+          </DragOverlay>
         </DndContext>
       </div>
     </div>

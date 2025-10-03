@@ -1,5 +1,6 @@
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
+import { type CSSProperties } from 'react';
 
 import type { ListItem } from '@/types';
 
@@ -15,20 +16,25 @@ export function SortableItem({ item }: SortableItemProps) {
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id });
+  } = useSortable({ 
+    id: item.id,
+    transition: {
+      duration: 200,
+      easing: 'cubic-bezier(0.25, 1, 0.5, 1)',
+    },
+  });
 
-  const style = {
+  const style: CSSProperties = {
     transform: CSS.Transform.toString(transform),
-    transition,
+    transition: transition || 'transform 200ms cubic-bezier(0.25, 1, 0.5, 1)',
+    opacity: isDragging ? 0.3 : 1,
   };
 
   return (
     <div
       ref={setNodeRef}
       style={style}
-      className={`${item.color} p-4 rounded-lg border-2 cursor-move select-none ${
-        isDragging ? 'opacity-50 shadow-lg scale-105' : 'hover:shadow-md'
-      } transition-all`}
+      className={`${item.color} p-4 rounded-lg border-2 cursor-move select-none hover:shadow-md hover:scale-[1.01] active:scale-[0.98] transition-all duration-150 ease-out`}
       {...attributes}
       {...listeners}
     >
