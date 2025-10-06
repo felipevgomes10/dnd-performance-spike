@@ -31,7 +31,7 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
   } = usePerformance();
 
   // Enable virtualization for -virt list sizes
-  const shouldVirtualize = listSize === ListSize.XLARGE_VIRT || listSize === ListSize.XXLARGE_VIRT;
+  const shouldVirtualize = listSize === ListSize.XLARGE_VIRT || listSize === ListSize.XXLARGE_VIRT || listSize === ListSize.XXXLARGE_VIRT;
 
   const {
     visibleRange,

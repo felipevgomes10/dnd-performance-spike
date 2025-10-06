@@ -6,4 +6,6 @@ export enum ListSize {
   XLARGE_VIRT = 'xlarge-virt',
   XXLARGE = 'xxlarge',
   XXLARGE_VIRT = 'xxlarge-virt',
+  XXXLARGE = 'xxxlarge',
+  XXXLARGE_VIRT = 'xxxlarge-virt',
 }

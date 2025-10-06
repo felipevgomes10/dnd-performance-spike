@@ -9,5 +9,7 @@ export const SIZE_OPTIONS: { key: ListSize; label: string }[] = [
   { key: ListSize.XLARGE_VIRT, label: `XLarge ⚡ (${String(LIST_SIZES[ListSize.XLARGE_VIRT])})` },
   { key: ListSize.XXLARGE, label: `XXLarge (${String(LIST_SIZES[ListSize.XXLARGE])})` },
   { key: ListSize.XXLARGE_VIRT, label: `XXLarge ⚡ (${String(LIST_SIZES[ListSize.XXLARGE_VIRT])})` },
+  { key: ListSize.XXXLARGE, label: `XXXLarge (${String(LIST_SIZES[ListSize.XXXLARGE])})` },
+  { key: ListSize.XXXLARGE_VIRT, label: `XXXLarge ⚡ (${String(LIST_SIZES[ListSize.XXXLARGE_VIRT])})` },
 ];
 

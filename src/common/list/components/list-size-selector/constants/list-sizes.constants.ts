@@ -8,5 +8,7 @@ export const LIST_SIZES: Record<ListSize, number> = {
   [ListSize.XLARGE_VIRT]: 1000,
   [ListSize.XXLARGE]: 3000,
   [ListSize.XXLARGE_VIRT]: 3000,
+  [ListSize.XXXLARGE]: 50000,
+  [ListSize.XXXLARGE_VIRT]: 50000,
 } as const;
 

@@ -9,11 +9,11 @@ This project helps developers make informed decisions when choosing a drag-and-d
 ## 🚀 Features
 
 - **Two Library Implementations**: Side-by-side comparison of @dnd-kit and @hello-pangea/dnd
-- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), extra-large (1000 items), extra-large-virtualized (1000 items ⚡), extra-extra-large (3000 items), and extra-extra-large-virtualized (3000 items ⚡)
+- **Multiple List Sizes**: Test with small (10 items), medium (50 items), large (150 items), extra-large (1000 items), extra-large-virtualized (1000 items ⚡), extra-extra-large (3000 items), extra-extra-large-virtualized (3000 items ⚡), extra-extra-extra-large (50,000 items), and extra-extra-extra-large-virtualized (50,000 items ⚡)
 - **Separate Virtualized List Options**: Direct comparison between standard and virtualized rendering
-  - Standard options (XLarge, XXLarge): Render all items
-  - Virtualized options (XLarge ⚡, XXLarge ⚡): Render only visible items using window-based virtualization
-  - Window virtualization renders ~15-20 items instead of all 1000-3000
+  - Standard options (XLarge, XXLarge, XXXLarge): Render all items
+  - Virtualized options (XLarge ⚡, XXLarge ⚡, XXXLarge ⚡): Render only visible items using window-based virtualization
+  - Window virtualization renders ~15-20 items instead of all items (1000-50,000)
   - Side-by-side performance comparison
   - Full drag-and-drop functionality maintained in both modes
 - **URL-Based State**: Demo type and list size are stored in the URL using React Router
