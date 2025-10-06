@@ -8,6 +8,7 @@ import { LIST_SIZES } from '@/common/list/components/list-size-selector/constant
 import { ListSize } from '@/common/list/components/list-size-selector/enums/list-size.enum';
 import { ListSizeSelector } from '@/common/list/components/list-size-selector/list-size-selector.component';
 import { generateListItems } from '@/common/list/utils/list-generator/list-generator.util';
+import { reorderArray } from '@/common/list/utils/reorder-array/reorder-array.util';
 import { useVirtualization } from '@/common/virtualization/hooks/use-virtualization/use-virtualization.hook';
 import { DraggableItem } from '@/pangea-dnd/components/draggable-item/draggable-item.component';
 
@@ -77,12 +78,7 @@ export function PangeaDemo({ initialSize, onSizeChange }: PangeaDemoProps) {
       }
 
       startReorderMeasure();
-      setItems((currentItems) => {
-        const newItems = Array.from(currentItems);
-        const [removed] = newItems.splice(sourceIndex, 1);
-        newItems.splice(destinationIndex, 0, removed);
-        return newItems;
-      });
+      setItems((currentItems) => reorderArray(currentItems, sourceIndex, destinationIndex));
       // Measure after the reorder completes
       requestAnimationFrame(() => {
         endReorderMeasure();

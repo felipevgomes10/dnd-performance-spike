@@ -13,7 +13,6 @@ import {
 } from '@dnd-kit/core';
 import { restrictToParentElement,restrictToVerticalAxis } from '@dnd-kit/modifiers';
 import {
-  arrayMove,
   SortableContext,
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
@@ -25,6 +24,7 @@ import { LIST_SIZES } from '@/common/list/components/list-size-selector/constant
 import { ListSize } from '@/common/list/components/list-size-selector/enums/list-size.enum';
 import { ListSizeSelector } from '@/common/list/components/list-size-selector/list-size-selector.component';
 import { generateListItems } from '@/common/list/utils/list-generator/list-generator.util';
+import { reorderArray } from '@/common/list/utils/reorder-array/reorder-array.util';
 import { useVirtualization } from '@/common/virtualization/hooks/use-virtualization/use-virtualization.hook';
 import { SortableItem } from '@/dnd-kit/components/sortable-item/sortable-item.component';
 import { ACTIVATION_CONSTRAINT, DROP_ANIMATION_CONFIG, MEASURING_CONFIG } from '@/dnd-kit/constants/dnd-kit.constants';
@@ -110,7 +110,7 @@ export function DndKitDemo({ initialSize, onSizeChange }: DndKitDemoProps) {
         setItems((currentItems) => {
           const oldIndex = currentItems.findIndex((item) => item.id === active.id);
           const newIndex = currentItems.findIndex((item) => item.id === over.id);
-          return arrayMove(currentItems, oldIndex, newIndex);
+          return reorderArray(currentItems, oldIndex, newIndex);
         });
         // Measure after the reorder completes
         requestAnimationFrame(() => {
